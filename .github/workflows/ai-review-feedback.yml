@@ -1,11 +1,14 @@
 # Records developer feedback commands, e.g.
 #   /ai-review feedback f_0123456789ab false_positive
-# Runs on the DEFAULT branch's code (issue_comment semantics) and never checks out or
-# executes pull-request code. Only OWNER/MEMBER/COLLABORATOR comments are recorded.
+# Always checks out the DEFAULT branch (never pull-request code) for both triggers. Only OWNER/MEMBER/COLLABORATOR comments are recorded.
 name: AI Review Feedback
 
 on:
+  # A plain comment on the PR conversation.
   issue_comment:
+    types: [created]
+  # A reply to an inline finding comment (what the finding's "reply ..." hint produces).
+  pull_request_review_comment:
     types: [created]
 
 permissions:
@@ -16,10 +19,15 @@ jobs:
   feedback:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/ai-review')
+    if: >-
+      startsWith(github.event.comment.body, '/ai-review') &&
+      (github.event_name == 'pull_request_review_comment' || github.event.issue.pull_request)
     steps:
+      # Always the DEFAULT branch, never the PR's code: pull_request_review_comment would otherwise
+      # check out the pull request merge commit.
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
