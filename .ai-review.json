@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "includePaths": ["app/**", "db/**", "tests/**"],
+  "excludePaths": [".ai-review/**", "**/*.snap"],
+  "confidenceThreshold": "medium",
+  "maxInlineComments": 10
+}

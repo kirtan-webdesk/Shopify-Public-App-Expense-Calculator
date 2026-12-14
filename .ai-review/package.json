@@ -1,0 +1,17 @@
+{
+  "name": "webdesk-ai-code-review",
+  "version": "0.1.0",
+  "description": "Advisory-only AI-assisted GitHub pull request reviewer (WebDesk innovation MVP).",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22 || ^24"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "review": "node src/cli.js"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

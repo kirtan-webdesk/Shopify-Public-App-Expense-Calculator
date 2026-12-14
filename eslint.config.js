@@ -17,6 +17,8 @@ export default tseslint.config(
       // scripts that produced it (dev-evidence/**/tools/*.mjs use Node/browser
       // globals such as process/console/document) are not app source.
       "dev-evidence/**",
+      // Vendored AI code-review tool (own package, own tests upstream); not app source.
+      ".ai-review/**",
     ],
   },
   js.configs.recommended,
