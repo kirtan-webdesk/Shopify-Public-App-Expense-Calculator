@@ -1,0 +1,40 @@
+# Records developer feedback commands, e.g.
+#   /ai-review feedback f_0123456789ab false_positive
+# Runs on the DEFAULT branch's code (issue_comment semantics) and never checks out or
+# executes pull-request code. Only OWNER/MEMBER/COLLABORATOR comments are recorded.
+name: AI Review Feedback
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  feedback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/ai-review')
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: .ai-review/package-lock.json
+      - run: npm ci --ignore-scripts --prefix .ai-review
+      - run: node .ai-review/src/cli.js feedback --out review-artifacts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ALLOWED_REPOSITORIES: ${{ github.repository }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-review-feedback-${{ github.event.comment.id }}
+          path: review-artifacts/feedback.jsonl
+          if-no-files-found: ignore
+          retention-days: 90

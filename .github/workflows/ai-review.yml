@@ -1,0 +1,63 @@
+# Advisory AI code review for pull requests (tool vendored in .ai-review/).
+#
+# SECURITY NOTES (read .ai-review/docs/security.md before enabling AI):
+#  * Uses the `pull_request` event only. `pull_request_target` is NOT supported.
+#  * Fork PRs are skipped (no secrets, read-only token); the tool also refuses them.
+#  * Permissions are the minimum needed: read code, comment on PRs, write a Check Run.
+#  * Advisory only: do NOT add "AI Code Review (advisory)" to required status checks.
+#  * The tool and this file live in the repository, so a same-repo PR can change them.
+#    Protect `.ai-review/**` and `.github/workflows/**` with CODEOWNERS / branch protection,
+#    and pin third-party actions to full commit SHAs (tags are used because SHAs must be
+#    verified by your team).
+#  * AI stays OFF until repository variables enable it (default 'false').
+name: AI Code Review
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: AI review (advisory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Same-repository PRs only. Forks never receive write tokens or secrets.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: .ai-review/package-lock.json
+      - run: npm ci --ignore-scripts --prefix .ai-review
+
+      - name: Run AI review
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ALLOWED_REPOSITORIES: ${{ github.repository }}
+          AI_REVIEW_ENABLED: ${{ vars.AI_REVIEW_ENABLED || 'false' }}
+          AI_PROVIDER_APPROVED: ${{ vars.AI_PROVIDER_APPROVED || 'false' }}
+          AI_PROVIDER: ${{ vars.AI_PROVIDER }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+        run: node .ai-review/src/cli.js review --out review-artifacts
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-review-metrics
+          path: review-artifacts/metrics.json
+          if-no-files-found: ignore
+          retention-days: 30
