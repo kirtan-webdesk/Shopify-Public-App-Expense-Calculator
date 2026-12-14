@@ -77,7 +77,7 @@ export async function publishReview({ client, run, policy, summaryInput, conclus
     try {
       const annotations = toAnnotations(policy.inline);
       const output = {
-        title: SUMMARY_TITLE[conclusion],
+        title: summaryInput.overall === 'idle' ? 'No analysis performed' : SUMMARY_TITLE[conclusion],
         summary: summaryMarkdown.slice(0, 60_000),
         ...(annotations.length > 0 ? { annotations } : {}),
       };

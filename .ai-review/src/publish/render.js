@@ -10,7 +10,7 @@ export const CHECK_NAME = 'AI Code Review (advisory)';
 const MAX_SUMMARY_CHARS = 60_000;
 
 const SEVERITY_LABEL = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low', informational: 'Info' };
-const OVERALL_LABEL = { complete: 'Completed', partial: 'Completed with partial coverage', incomplete: 'Incomplete' };
+const OVERALL_LABEL = { complete: 'Completed', partial: 'Completed with partial coverage', incomplete: 'Incomplete', idle: 'No analysis performed' };
 const SKIP_LABEL = {
   sensitive_path: 'Sensitive path (never sent)', dependency_dir: 'Dependency folder', build_output: 'Build output', generated_file: 'Generated file',
   lockfile: 'Lockfile', binary_file: 'Binary file', config_excluded: 'Excluded by configuration', not_in_include_paths: 'Outside include paths',
@@ -67,7 +67,7 @@ const REASON_NOTE = {
 /**
  * @typedef {object} SummaryInput
  * @property {import('../github/event-validator.js').ReviewRun} run
- * @property {'complete'|'partial'|'incomplete'} overall
+ * @property {'complete'|'partial'|'incomplete'|'idle'} overall
  * @property {import('../sanitize/sanitizer.js').Coverage} coverage
  * @property {{path: string, reason: string}[]} skipped
  * @property {boolean} listTruncated
@@ -142,6 +142,7 @@ export function renderSummary(s) {
     if (summaryFindings.length > 40) out.push(`- …and ${summaryFindings.length - 40} more not shown`);
     out.push('');
   }
+  if (s.overall === 'idle') out.push('**Nothing was analysed:** AI review is off or skipped and no deterministic check results were provided. This is not a pass. Enable AI review or feed check results (see docs/configuration.md).', '');
   if (all.length === 0 && s.overall === 'complete') out.push('No findings were reported for the analysed changes. This does not guarantee the code is free of defects.', '');
 
   const gaps = s.skipped;

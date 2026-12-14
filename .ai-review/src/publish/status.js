@@ -15,19 +15,24 @@ import { isBlocking } from '../findings/policy.js';
  *   coverage: {status: string}, listTruncated: boolean,
  *   tools: {status: string}[], ai: {status: string}
  * }} input
- * @returns {'complete'|'partial'|'incomplete'}
+ * @returns {'complete'|'partial'|'incomplete'|'idle'}
  */
 export function computeOverall({ coverage, listTruncated, tools, ai }) {
   const toolBroken = tools.some((t) => t.status === 'failed' || t.status === 'unavailable');
   const aiBroken = ai.status === 'unavailable' || ai.status === 'failed';
   if (toolBroken || aiBroken) return 'incomplete';
   if (coverage.status !== 'full' || listTruncated) return 'partial';
+  // Nothing actually analysed the change (AI off/skipped and no check produced a result):
+  // that is not a pass, so it must never look like one.
+  const aiRan = ai.status === 'completed';
+  const toolRan = tools.some((t) => t.status === 'clean' || t.status === 'findings');
+  if (!aiRan && !toolRan) return 'idle';
   return 'complete';
 }
 
 /**
  * @param {{
- *   overall: 'complete'|'partial'|'incomplete',
+ *   overall: 'complete'|'partial'|'incomplete'|'idle',
  *   published: Readonly<import('../findings/model.js').ReviewFinding>[],
  *   policyOptions: import('../findings/policy.js').PolicyOptions
  * }} input
