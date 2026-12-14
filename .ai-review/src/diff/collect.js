@@ -20,7 +20,7 @@ const KNOWN_STATUS = new Set(['added', 'removed', 'modified', 'renamed', 'copied
 
 /**
  * @typedef {object} GitHubClient
- * @property {(args: {repository: string, prNumber: number}) => Promise<object[]>} listPullRequestFiles
+ * @property {(prNumber: number) => Promise<object[]>} listPullRequestFiles
  *   all changed files of the PR (the client handles pagination)
  */
 
@@ -35,7 +35,7 @@ const KNOWN_STATUS = new Set(['added', 'removed', 'modified', 'renamed', 'copied
 export async function collectChangedFiles(client, run) {
   let raw;
   try {
-    raw = await client.listPullRequestFiles({ repository: run.repository, prNumber: run.prNumber });
+    raw = await client.listPullRequestFiles(run.prNumber);
   } catch (err) {
     throw new DiffCollectionError('github_request_failed', err instanceof Error ? err : undefined);
   }

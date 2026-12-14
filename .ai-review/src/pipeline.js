@@ -59,7 +59,7 @@ export async function runReview({ event, config: baseConfig, client, provider, c
   try {
     const parsed = parseRepoConfig(await client.getFileText(REPO_CONFIG_PATH, run.baseSha));
     repoConfigStatus = parsed.status === 'invalid' ? `invalid:${parsed.code}` : parsed.status;
-    if (parsed.status === 'invalid') log.warn('repository config ignored', { code: parsed.code });
+    if (parsed.status === 'invalid') log.warn('repository config ignored', { errorCode: parsed.code });
     config = applyRepoConfig(baseConfig, parsed);
   } catch (err) {
     repoConfigStatus = 'unavailable';
@@ -72,7 +72,7 @@ export async function runReview({ event, config: baseConfig, client, provider, c
     collected = await collectChangedFiles(client, run);
   } catch (err) {
     if (err instanceof DiffCollectionError) {
-      log.error('diff collection failed', { code: err.code });
+      log.error('diff collection failed', { errorCode: err.code });
       return { outcome: 'failed', reason: err.code };
     }
     throw err;

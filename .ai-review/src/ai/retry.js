@@ -38,7 +38,7 @@ export async function withTimeout(fn, timeoutMs) {
  *
  * @template T
  * @param {() => Promise<T>} fn
- * @param {{maxAttempts?: number, baseDelayMs?: number, maxDelayMs?: number, sleep?: (ms: number) => Promise<void>, random?: () => number, onRetry?: (info: {attempt: number, code: string, delayMs: number}) => void}} [options]
+ * @param {{maxAttempts?: number, baseDelayMs?: number, maxDelayMs?: number, sleep?: (ms: number) => Promise<void>, random?: () => number, onRetry?: (info: {attempt: number, errorCode: string, delayMs: number}) => void}} [options]
  * @returns {Promise<{value: T, attempts: number}>}
  * @throws the last error when attempts are exhausted or the error is not retryable
  */
@@ -56,7 +56,7 @@ export async function withRetry(fn, { maxAttempts = 3, baseDelayMs = 500, maxDel
       const backoff = Math.min(maxDelayMs, baseDelayMs * 2 ** (attempt - 1));
       const jittered = Math.round(backoff * (0.5 + random() * 0.5));
       const delayMs = Math.min(maxDelayMs, Math.max(jittered, err.retryAfterMs ?? 0));
-      onRetry?.({ attempt, code: err.code, delayMs });
+      onRetry?.({ attempt, errorCode: err.code, delayMs });
       await sleep(delayMs);
     }
   }
