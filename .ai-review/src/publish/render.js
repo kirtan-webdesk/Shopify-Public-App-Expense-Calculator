@@ -142,7 +142,7 @@ export function renderSummary(s) {
     if (summaryFindings.length > 40) out.push(`- …and ${summaryFindings.length - 40} more not shown`);
     out.push('');
   }
-  if (s.overall === 'idle') out.push('**Nothing was analysed:** AI review is off or skipped and no deterministic check results were provided. This is not a pass. Enable AI review or feed check results (see docs/configuration.md).', '');
+  if (s.overall === 'idle') out.push('**Nothing was analysed:** this change had no reviewable files (deleted, excluded or sensitive files only), or AI review is off and no deterministic check results were provided. This is not a pass. See docs/configuration.md to enable AI review or feed check results.', '');
   if (all.length === 0 && s.overall === 'complete') out.push('No findings were reported for the analysed changes. This does not guarantee the code is free of defects.', '');
 
   const gaps = s.skipped;
