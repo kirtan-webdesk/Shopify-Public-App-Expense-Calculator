@@ -27,6 +27,7 @@ const RULES = [
   { id: 'slack_token', re: /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/g },
   { id: 'stripe_secret', re: /\b[sr]k_live_[0-9A-Za-z]{16,}\b/g },
   { id: 'google_api_key', re: /\bAIza[0-9A-Za-z_-]{35}\b/g },
+  { id: 'groq_key', re: /\bgsk_[A-Za-z0-9]{20,}\b/g },
   { id: 'anthropic_key', re: /\bsk-ant-[A-Za-z0-9_-]{20,}\b/g },
   { id: 'openai_key', re: /\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}\b/g },
   { id: 'jwt', re: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g },
