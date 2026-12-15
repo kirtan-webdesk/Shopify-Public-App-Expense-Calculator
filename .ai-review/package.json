@@ -9,7 +9,8 @@
   },
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
-    "review": "node src/cli.js"
+    "review": "node src/cli.js",
+    "api-exposure": "node src/api-exposure/cli.js"
   },
   "dependencies": {
     "zod": "^4.6.7"
