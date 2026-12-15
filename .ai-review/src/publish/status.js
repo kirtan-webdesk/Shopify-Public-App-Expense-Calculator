@@ -21,6 +21,9 @@ export function computeOverall({ coverage, listTruncated, tools, ai }) {
   const toolBroken = tools.some((t) => t.status === 'failed' || t.status === 'unavailable');
   const aiBroken = ai.status === 'unavailable' || ai.status === 'failed';
   if (toolBroken || aiBroken) return 'incomplete';
+  // Everything in the change was excluded by policy or deleted (no gap skips): there was nothing
+  // reviewable, which is "no analysis", not "partial coverage".
+  if (coverage.status === 'none' && coverage.filesSkippedGap === 0 && !listTruncated) return 'idle';
   if (coverage.status !== 'full' || listTruncated) return 'partial';
   // Nothing actually analysed the change (AI off/skipped and no check produced a result):
   // that is not a pass, so it must never look like one.
